@@ -1,0 +1,23 @@
+name: Publish pack
+on:
+  push:
+    branches: [main]
+    paths: [DarkRP-Models-Java.zip, .github/workflows/release.yml]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Publish under a link that never changes for this exact file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha1=$(sha1sum DarkRP-Models-Java.zip | cut -d' ' -f1)
+          tag="pack-${sha1:0:12}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag is already published"
+          else
+            gh release create "$tag" DarkRP-Models-Java.zip --target "$GITHUB_SHA" --title "$tag" --notes "SHA-1: $sha1"
+          fi
